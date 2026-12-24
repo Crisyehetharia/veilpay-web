@@ -65,7 +65,7 @@ Android app following the same ACL rules.
   encrypted; employer decrypts salaries + total + vault balance,
   employee only their own salary/balance, auditor only the aggregate
   (never salaries, never the vault), public only metadata.
-- Functionality: contract + frontend + Android; 8/8 Hardhat FHEVM mock
+- Functionality: contract + frontend + Android; 9/9 Hardhat FHEVM mock
   tests pass. Honest status: **not yet deployed** — BSC testnet
   deployment is blocked on Crisye claiming tBNB from the faucet to a
   deployer wallet; deployment + live smoke test before submit (do not
@@ -76,16 +76,16 @@ Android app following the same ACL rules.
 
 ## Links (fill after deploy — all four HackQuest links required)
 
-- Live demo (website): https://veilpay-livid.vercel.app (demo mode until contract deploy)
-- GitHub repo: TBD (must be Crisyehetharia/…)
-- VeilPay contract (BSC testnet): TBD — https://testnet.bscscan.com/address/TBD
+- Live demo (website): https://veilpay-livid.vercel.app (live mode, BSC testnet)
+- GitHub repo: https://github.com/Crisyehetharia/veilpay-web (app: https://github.com/Crisyehetharia/veilpay-app)
+- VeilPay contract (BSC testnet): 0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4 — https://testnet.bscscan.com/address/0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4
 - cUSDCMock (official): 0xbD875FBC6048461f703691793049Da082CeF9e78
 - Video demo (3 min): TBD (local file docs/veilpay-demo-3min.mp4, 180.0 s, 1280×720 — upload and paste link)
 - X thread: TBD (draft docs/X-THREAD.md; tag @zama @BNBCHAIN, #ZamaDeveloperProgram)
 
 ## Checklist
 
-- [x] Contracts compile; 8/8 Hardhat FHEVM mock tests pass (re-verified 25 Dec 2026), incl. employer-only vault-balance decrypt (50,000 after fund, 47,000 after paying Alice; auditor/employee/outsider rejected)
+- [x] Contracts compile; 9/9 Hardhat FHEVM mock tests pass (re-verified 25 Dec 2026), incl. employer-only vault-balance decrypt (50,000 after fund, 47,000 after paying Alice; auditor/employee/outsider rejected)
 - [x] BSC testnet coprocessor addresses re-verified vs official Zama docs (24 Dec 2026, exact match)
 - [x] Deploy script fixed for chain 97 (hardhat.deploy.config.ts; plugin 0.4.2 rejects bscTestnet) + gas estimated 1,424,491 ≈ 0.000142 tBNB (24 Dec, pre-vault-grant bytecode; re-estimate at deploy)
 - [x] Documentation: README.md + docs/DOCS.md (who decrypts what, judging mapping, limitations)
@@ -93,14 +93,13 @@ Android app following the same ACL rules.
 - [x] X thread draft ready: docs/X-THREAD.md, 7 posts, each ≤280 chars (links TBD)
 - [ ] Crisye: register HackQuest + join BNB Privacy Hackathon Zama track;
       verify event rulebook / Indonesia eligibility behind login
-- [ ] Crisye: claim tBNB faucet (max 0.3/day) to deployer wallet; provide
-      DEPLOYER_PRIVATE_KEY via env (never in chat/repo)
-- [ ] Deploy VeilPay to BSC testnet (chain 97): `npm run deploy:bsc-testnet`
+- [x] Crisye funded deployer wallet with tBNB and deployed VeilPay to
+      BSC testnet (chain 97) via OKX: `0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4`
 - [ ] Live smoke test: shield → fundVault → setSalary → runPayroll →
       employer decrypts vault balance + total, employee decrypts own,
       auditor decrypts total only (not salaries, not vault)
-- [x] Wire @zama-fhe/sdk bscTestnet preset in frontend (shield / confidentialTransfer / unshield / balanceOf / setOperator / encrypt euint64 / user decrypt), publish demo website (live bundle built locally; upload to Vercel pending git/CLI deploy — connector inline-file limit)
-- [ ] Set VEILPAY_ADDRESS + DEPLOY_BLOCK in frontend/config.js after deploy, redeploy website (live mode)
+- [x] Wire @zama-fhe/sdk bscTestnet preset in frontend (shield / confidentialTransfer / unshield / balanceOf / setOperator / encrypt euint64 / user decrypt), publish demo website (live bundle + encrypt worker built on Vercel, HTTP 200 verified)
+- [x] Set VEILPAY_ADDRESS in config.js after deploy, redeployed website (live mode; DEPLOY_BLOCK left null = last-100k-blocks window)
 - [x] Official addresses verified (docs + SDK preset + on-chain RPC) + runtime check in web app; docs/SOURCES.md mapping; Goldsky example config only (no delegate key/pipeline)
 - [ ] Upload video, post X thread with real links
 - [ ] Submit on HackQuest well before 15 Jan 2027 (Crisye approval)

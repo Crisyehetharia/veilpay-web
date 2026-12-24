@@ -148,17 +148,19 @@ source mapping: `docs/SOURCES.md`.
   re-checks this + coprocessor code presence at runtime via RPC)
 - Zama testnet relayer: https://relayer.testnet.zama.org
   (no API key for the `bscTestnet` SDK preset)
-- VeilPay contract: **deploy pending** — needs a tBNB-funded deployer
-  (see Deploy). Read-only RPC checks on 24 Dec 2026 confirmed chain 97
-  and contract code present at cUSDCMock, ACL, FHEVMExecutor,
-  KMSVerifier and the registry.
+- VeilPay contract: **deployed** `0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4` (25 Dec 2026;
+  employer/auditor `0x87469220a29CBa566660c7854D6772f29966Cf48`,
+  token cUSDCMock, runtime bytecode = local build + immutable token
+  address). Read-only RPC checks confirmed chain 97 and contract code
+  present at VeilPay, cUSDCMock, ACL, FHEVMExecutor, KMSVerifier and
+  the registry.
 
 ## Components
 
 - `contracts/VeilPay.sol` — payroll vault
 - `contracts/VeilPayConfig.sol` — FHEVM coprocessor config (97 / 31337)
 - `contracts/mocks/MockConfidentialUSDC.sol` — local ERC-7984 test token
-- `test/VeilPay.ts` — 8 Hardhat FHEVM mock tests
+- `test/VeilPay.ts` — 9 Hardhat FHEVM mock tests
 - `scripts/deploy-bsc-testnet.ts` + `hardhat.deploy.config.ts` — deploy
 - `frontend/` — web demo + live mode (employer / employee / auditor
   views; shield / send / unshield; official-address runtime check)
@@ -222,9 +224,9 @@ address and explorer link. Afterwards set `VEILPAY_ADDRESS` in
 
 | Requirement | Status (24 Dec 2026) |
 | --- | --- |
-| Functioning app on Zama Protocol, deployed on BSC testnet | Contract done + tested locally; **deploy pending tBNB deployer** |
+| Functioning app on Zama Protocol, deployed on BSC testnet | **Deployed 25 Dec 2026**: `0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4` (bytecode verified vs local build) |
 | Smart contract + frontend codebase | Done in this repo |
-| Working demo deployed on a website | Live: https://veilpay-livid.vercel.app (demo mode until contract deploy; live bundle built locally, Vercel upload pending git/CLI deploy — connector inline limit) |
+| Working demo deployed on a website | Live mode: https://veilpay-livid.vercel.app (live bundle + encrypt worker built on Vercel, HTTP 200 verified) |
 | Clear, structured documentation | This file + README |
 | 3-minute video demo | File ready: `docs/veilpay-demo-3min.mp4`, exactly 180.0 s |
 | X thread/article introducing the project | Draft ready: `docs/X-THREAD.md` (post after deploy, with links) |
@@ -270,13 +272,13 @@ The built-in auditor path remains the ACL aggregate total.
 
 ## Status (honest, 25 Dec 2026)
 
-Contracts compile, 8/8 tests pass, coprocessor/token/registry addresses
+Contracts compile, 9/9 tests pass, coprocessor/token/registry addresses
 re-verified three ways (docs, SDK preset, on-chain RPC) and re-checked
 at runtime by the web app, deploy scripted and gas-estimated, video
 file ready at 180.0 s, demo website live. Optional Goldsky auditor
 indexing is documented + example-configured only (no delegate key, no
 pipeline, no paid service).
-On-chain deployment and the live shield → fund → set salary → pay →
-decrypt smoke test are pending one thing: a deployer wallet funded with
-tBNB from the faucet. Nothing here claims testnet end-to-end success
-until that run actually happens.
+VeilPay is deployed on BSC testnet at `0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4` and the
+live website is wired to it. The wallet-signed shield → fund → set
+salary → pay → decrypt smoke test by the employer is still pending;
+nothing here claims that end-to-end run until it actually happens.

@@ -101,7 +101,7 @@ npx hardhat compile
 npx hardhat test        # FHEVM mock, 8 passing
 ```
 
-Verified 25 Dec 2026: compile OK, **8/8 tests pass**. Amounts below are
+Verified 25 Dec 2026: compile OK, **9/9 tests pass**. Amounts below are
 raw base units (see Amount scale). The tests cover: employee decrypts
 own salary (3,000) while another employee and an outsider are rejected;
 `paySalary` moves the encrypted amount and the employee decrypts their
@@ -152,12 +152,12 @@ InputVerifier `0xDd378841F0125656b97818d9d371e1027Df4c424`,
 KMSVerifier `0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB`, Zama testnet
 relayer `https://relayer.testnet.zama.org` (no API key on testnet).
 The web app re-verifies these at runtime via read-only RPC; see
-`docs/SOURCES.md`. Demo: https://veilpay-livid.vercel.app (demo mode
-until the contract is deployed). Honest deploy note: the ~6 MB live
-bundle + ~4.7 MB encrypt worker are built locally but are NOT on
-Vercel yet — the connector's inline-file deploy cannot carry files
-that large (single-argument limit ~128 KB); they need a git-linked
-or Vercel-CLI deploy. Demo mode never loads them.
+`docs/SOURCES.md`. Live: https://veilpay-livid.vercel.app — VeilPay deployed on BSC
+testnet at `0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4` (employer/auditor
+`0x87469220a29CBa566660c7854D6772f29966Cf48`, token cUSDCMock;
+runtime bytecode verified 25 Dec 2026 = local build + immutable
+token address). Vercel builds the ~6 MB live bundle + ~4.7 MB encrypt
+worker server-side (`npm run build:frontend`).
 
 ## Judging criteria (Season 6) — how VeilPay answers them
 
@@ -168,10 +168,9 @@ or Vercel-CLI deploy. Demo mode never loads them.
   enforced by ACL and proven by negative tests, including the vault
   balance (employer only; auditor/employee/outsider rejected). Only
   addresses, timing and payment counts are public.
-- **Functionality:** contract + tests are done locally; BSC testnet
-  deployment is scripted and gas-estimated, pending a tBNB-funded
-  deployer (see Status). End-to-end on testnet is not claimed until the
-  deploy + shield/pay/decrypt smoke test actually run.
+- **Functionality:** contract deployed on BSC testnet and the live
+  web app is wired to it; wallet-signed shield/pay/decrypt smoke test
+  by the employer is the remaining end-to-end proof.
 - **UX:** three role views (employer / employee / auditor); each role only
   ever sees what it may decrypt.
 - **Mainnet readiness:** small, single-purpose contract (207 lines,
@@ -180,7 +179,7 @@ or Vercel-CLI deploy. Demo mode never loads them.
 
 ## Status (honest, 25 Dec 2026)
 
-Contracts compile and 8/8 mock tests pass. Coprocessor addresses
+Contracts compile and 9/9 mock tests pass (incl. re-registration double-pay guard). Coprocessor addresses
 re-verified against official Zama docs + SDK `bscTestnet` preset;
 cUSDCMock/underlying/ACL/FHEVMExecutor/InputVerifier/KMSVerifier/
 registry all have code on chain 97 and the registry mapping checks out
@@ -189,11 +188,12 @@ the web app). Frontend includes shield / confidentialTransfer /
 unshield / balanceOf / setOperator live paths + demo mirror, official-
 address panel, and optional Goldsky auditor-indexing explanation +
 secret-free example config (no pipeline/delegate key exists). Demo
-video file exists at exactly 180.0 s. **Not yet deployed to
-BSC testnet** — blocker: no deployer key with tBNB is available in this
-workspace; deployment needs Crisye to claim the faucet to a deployer
-wallet and provide the key via env. Demo website is live (demo mode); X thread + HackQuest
-submission follow the deployment and Crisye's approval.
+video file exists at exactly 180.0 s. **Deployed to BSC testnet**
+25 Dec 2026 at `0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4` by the employer wallet via OKX;
+employer/auditor/token read back on-chain and runtime bytecode
+matches the local build (immutable token address aside). Live website
+runs against chain 97; X thread + HackQuest submission follow
+Crisye's approval.
 
 This project is not audited, endorsed, or operated by Zama or BNB Chain.
 Use at your own risk.

@@ -1,5 +1,7 @@
 // VeilPay configuration — BNB Smart Chain testnet (chain 97).
-// After deploying VeilPay, paste its address below (and DEPLOY_BLOCK).
+// VeilPay deployed on BSC testnet 25 Dec 2026 (employer/auditor =
+// 0x87469220a29CBa566660c7854D6772f29966Cf48, token = cUSDCMock;
+// runtime bytecode verified = local build + immutable token address).
 // While it is the zero address the app runs in demo mode (localStorage,
 // same ACL rules, no chain writes) and never loads the live bundle. With a
 // real address, app.js loads live.js (src/live.js: @zama-fhe/sdk + viem).
@@ -8,7 +10,7 @@
 // (code present, underlying()/decimals()/symbol(), registry mapping both
 // ways) and re-checked at runtime by app.js / live.js via RPC.
 window.VEILPAY_CONFIG = {
-  VEILPAY_ADDRESS: "0x0000000000000000000000000000000000000000",
+  VEILPAY_ADDRESS: "0x74B6Eb0a71E1Cb60FF874f33851BBdB9594A82c4",
   // Official cUSDCMock on BSC testnet (Zama Season 6 page), decimals 6.
   CUSDC_ADDRESS: "0xbD875FBC6048461f703691793049Da082CeF9e78",
   // Underlying public ERC-20 returned by cUSDCMock.underlying() on-chain:

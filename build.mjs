@@ -8,10 +8,11 @@
 import { build } from "esbuild";
 import { copyFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "..");
+const root = existsSync(join(here, "node_modules")) ? here : join(here, "..");
 
 await build({
   entryPoints: [join(here, "src", "live.js")],
