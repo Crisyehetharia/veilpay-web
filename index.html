@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>VeilPay — Confidential e-Wallet &amp; Payroll on BNB Chain</title>
+<meta name="description" content="VeilPay: confidential cUSDC e-wallet and payroll on BNB Smart Chain testnet, powered by Zama FHE. Salaries stay encrypted; only the right role can decrypt." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="shell">
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">V</span><div><strong>VeilPay</strong><small>by alifuru</small></div></div>
+    <nav class="side-nav" aria-label="Main">
+      <button data-view="home" class="active"><span>⌂</span>Home</button>
+      <button data-view="transfer"><span>⇄</span>Top up &amp; Send</button>
+      <button data-view="payroll"><span>▦</span>Payroll</button>
+      <button data-view="employees"><span>👥</span>Employees</button>
+      <button data-view="history"><span>↺</span>History</button>
+      <button data-view="roles"><span>🔐</span>Roles &amp; ACL</button>
+    </nav>
+    <div class="side-card">
+      <small>Network</small><strong>BNB Smart Chain Testnet</strong>
+      <span class="pill">Chain 97</span>
+      <small class="mono" id="cusdcAddr"></small>
+      <small id="contractState"></small>
+    </div>
+    <p class="fine">Zama FHEVM · ERC-7984 cUSDC<br/>Testnet demo — not audited, endorsed, or operated by Zama or BNB Chain.</p>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="viewTitle">Home</h1><p id="walletStatus">Demo mode — full flow works without a wallet.</p></div>
+      <div class="top-actions">
+        <label class="role-select">View as
+          <select id="roleSelect" aria-label="Role">
+            <option value="employer">Employer</option>
+            <option value="employee">Employee</option>
+            <option value="auditor">Auditor</option>
+            <option value="public">Public</option>
+          </select>
+        </label>
+        <button id="connectBtn" class="btn primary">Connect wallet</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner"></div>
+    <p id="log" class="log" role="status"></p>
+
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="grid">
+        <article class="card balance-card span2">
+          <div class="row between"><span class="label" id="balanceLabel">Vault balance · cUSDC</span>
+            <button id="eyeBtn" class="icon-btn" aria-label="Show or hide balance">👁</button></div>
+          <div class="balance"><span id="balanceValue">••••••</span><small>cUSDC</small></div>
+          <p class="hint" id="balanceHint">Encrypted with FHE. Only an ACL-authorized role can decrypt it.</p>
+          <div class="quick">
+            <button class="btn primary" data-goto="transfer">＋ Top up</button>
+            <button class="btn" data-goto="transfer">↑ Send</button>
+            <button class="btn" data-goto="payroll">▦ Pay salaries</button>
+            <button class="btn ghost" data-goto="history">↺ History</button>
+          </div>
+        </article>
+        <article class="card"><span class="label">Employees</span><div class="stat" id="statEmployees">0</div><p class="hint">Salaries encrypted per person</p></article>
+        <article class="card"><span class="label">Payroll runs</span><div class="stat" id="statRuns">0</div><p class="hint">Amounts never in plaintext</p></article>
+        <article class="card"><span class="label">Total paid (aggregate)</span><div class="stat" id="statTotal">••••••</div><p class="hint" id="statTotalHint">Employer + auditor ACL only</p></article>
+        <article class="card"><span class="label">Your role</span><div class="stat" id="statRole">Employer</div><p class="hint" id="statRoleHint"></p></article>
+        <article class="card span2"><div class="row between"><h2>Recent activity</h2><button class="btn ghost small" data-goto="history">See all</button></div><ul class="tx-list" id="recentList"></ul></article>
+        <article class="card span2"><h2>How privacy works</h2>
+          <div class="steps">
+            <div><b>1 · Shield</b><p>Public USDCMock is wrapped into confidential cUSDC (ERC-7984). Balances become ciphertext. Shield/unshield are the public boundary: those amounts are visible, everything between them is encrypted.</p></div>
+            <div><b>2 · Pay</b><p>Payroll moves encrypted amounts. Addresses &amp; timing are public; amounts are not.</p></div>
+            <div><b>3 · Decrypt by ACL · Unshield</b><p>Employer decrypts the salaries they set, the vault balance and the total paid. Each employee decrypts only their own salary &amp; balance, and can unshield their own cUSDC back to public USDCMock. Auditor decrypts only the total. Public sees ••••••.</p></div>
+          </div></article>
+      </div>
+    </section>
+
+    <!-- TRANSFER -->
+    <section class="view" id="view-transfer">
+      <div class="grid">
+        <article class="card">
+          <h2>Top up vault</h2><p class="hint">Shield USDC → cUSDC, approve VeilPay as token operator, then fund the payroll vault with an encrypted amount. Employer only.</p>
+          <label>Amount (cUSDC)<input id="fundAmount" type="number" min="0" step="any" placeholder="50000" /></label>
+          <div class="chips"><button data-fund="1000">1,000</button><button data-fund="10000">10,000</button><button data-fund="50000">50,000</button></div>
+          <button id="fundBtn" class="btn primary block">Shield &amp; top up</button>
+        </article>
+        <article class="card">
+          <h2>Send cUSDC</h2><p class="hint">Confidential transfer; the amount stays encrypted. Live mode sends from your connected wallet (the vault itself only pays salaries). Demo mode sends from the demo vault.</p>
+          <label>Recipient address<input id="sendAddress" type="text" placeholder="0x…" autocomplete="off" /></label>
+          <label>Amount (cUSDC)<input id="sendAmount" type="number" min="0" step="any" placeholder="250" /></label>
+          <button id="sendBtn" class="btn primary block">Send confidentially</button>
+        </article>
+        <article class="card">
+          <h2>Unshield cUSDC → USDCMock</h2><p class="hint">Withdraw your own confidential balance back to the public underlying ERC-20 (SDK <span class="mono">unshield</span>: unwrap request, then finalize — the SDK runs both phases). Only the holder can unshield their own cUSDC; the vault itself only pays salaries. The unshielded amount becomes public at this boundary.</p>
+          <label>Amount (cUSDC)<input id="unshieldAmount" type="number" min="0" step="any" placeholder="100" /></label>
+          <button id="unshieldBtn" class="btn primary block">Unshield to my wallet</button>
+          <p class="hint" id="unshieldHint">Live mode: needs a connected wallet holding cUSDC on chain 97. Demo mode: unshields from a demo wallet balance.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- PAYROLL -->
+    <section class="view" id="view-payroll">
+      <div class="grid">
+        <article class="card span2">
+          <div class="row between"><div><h2>Run payroll</h2><p class="hint">Pays every employee their encrypted salary in one run. Employer only.</p></div>
+          <button id="runPayrollBtn" class="btn primary">▶ Pay all salaries</button></div>
+          <ul class="tx-list" id="payrollList"></ul>
+        </article>
+        <article class="card">
+          <h2>Set encrypted salary</h2>
+          <label>Employee name<input id="empName" type="text" placeholder="e.g. Sari" /></label>
+          <label>Employee address<input id="empAddress" type="text" placeholder="0x…" autocomplete="off" /></label>
+          <label>Monthly salary (cUSDC)<input id="empSalary" type="number" min="0" step="any" placeholder="3000" /></label>
+          <button id="setSalaryBtn" class="btn primary block">Encrypt &amp; set salary</button>
+          <p class="hint">On-chain this is an encrypted input, masked by default. ACL: only you (the employer who set it) and that employee can decrypt it — colleagues, auditor and public cannot.</p>
+        </article>
+        <article class="card"><h2>Payroll safety</h2>
+          <p class="hint">If the vault cannot cover a salary, that payment moves <b>0</b> instead of reverting or going negative (ERC-7984 semantics). No partial plaintext ever leaks.</p>
+          <button id="resetBtn" class="btn ghost">Reset demo data</button></article>
+      </div>
+    </section>
+
+    <!-- EMPLOYEES -->
+    <section class="view" id="view-employees">
+      <div class="grid"><article class="card span2">
+        <div class="row between"><h2>Employees</h2><button id="decryptSalariesBtn" class="btn small">Decrypt salaries (ACL)</button></div><p class="hint" id="empHint"></p>
+        <ul class="tx-list" id="employeeList"></ul>
+      </article></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="view-history">
+      <div class="grid"><article class="card span2">
+        <h2>History</h2><p class="hint">What each role sees depends on ACL: public sees events with masked amounts.</p>
+        <ul class="tx-list" id="historyList"></ul>
+      </article></div>
+    </section>
+
+    <!-- ROLES / ACL -->
+    <section class="view" id="view-roles">
+      <div class="grid">
+        <article class="card span2"><h2>Roles &amp; ACL — who can decrypt what</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Data</th><th>Employer</th><th>Employee</th><th>Auditor</th><th>Public</th></tr></thead>
+            <tbody>
+              <tr><td>Employee salary</td><td class="yes">Decrypt (salaries they set)</td><td class="yes">Decrypt (own only)</td><td>••••••</td><td>••••••</td></tr>
+              <tr><td>Colleague's salary</td><td class="yes">Decrypt (they set it)</td><td>••••••</td><td>••••••</td><td>••••••</td></tr>
+              <tr><td>Employee cUSDC balance</td><td>••••••</td><td class="yes">Decrypt (own only)</td><td>••••••</td><td>••••••</td></tr>
+              <tr><td>Vault balance</td><td class="yes">Decrypt</td><td>••••••</td><td>••••••</td><td>••••••</td></tr>
+              <tr><td>Total payroll paid</td><td class="yes">Decrypt</td><td>••••••</td><td class="yes">Decrypt</td><td>••••••</td></tr>
+              <tr><td>Top up / set salary / pay</td><td class="yes">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody></table></div>
+          <p class="hint">This table is the contract ACL (<span class="mono">FHE.allow</span> grants in VeilPay.sol + the ERC-7984 token): the contract re-grants each new vault-balance handle to the employer alone after funding and after every payment; the auditor never gets it. In demo mode, switch “View as” (top right) to mirror each role; in live mode your role comes from your connected wallet.</p>
+        </article>
+        <article class="card"><h2>Decrypt mine</h2>
+          <p>Your salary: <strong id="mySalary">••••••</strong> cUSDC</p>
+          <p>Your balance: <strong id="myBalance">••••••</strong> cUSDC</p>
+          <button id="revealBtn" class="btn primary">Decrypt mine</button>
+          <p class="hint">Your own salary (employee) and your own cUSDC balance. Colleagues — and the employer, for your balance — still see ciphertext.</p></article>
+        <article class="card"><h2>Auditor decrypt</h2>
+          <p>Total payroll paid: <strong id="totalPaid">••••••</strong> cUSDC</p>
+          <button id="auditBtn" class="btn primary">Decrypt total</button>
+          <p class="hint">Employer + auditor ACL. Aggregate only — the auditor never sees individual salaries.</p></article>
+        <article class="card span2"><h2>Official Zama addresses (BSC testnet, chain 97)</h2>
+          <p class="hint" id="officialVerify">Verifying on-chain via RPC (read-only): cUSDC underlying/decimals/symbol, registry mapping, coprocessor code…</p>
+          <ul class="tx-list" id="configList"></ul>
+          <p class="hint">Sources: Zama docs chains-and-rpc (ACL / FHEVMExecutor / InputVerifier / KMSVerifier / relayer), Season 6 cUSDCMock + registry, and the @zama-fhe/sdk <span class="mono">bscTestnet</span> preset — all three agree. Full mapping: <span class="mono">docs/SOURCES.md</span> in the repo.</p></article>
+        <article class="card span2"><h2>Auditor indexing (optional, not active)</h2>
+          <p class="hint">Goldsky Turbo <span class="mono">zama.decrypted_transfers</span> (chain_id 97) can stream decrypted ERC-7984 transfer amounts into an auditor's own database — only for wallets that delegated decryption rights to a dedicated, unfunded delegate wallet, per token, on-chain. The delegate key would live in a Goldsky Turbo secret (never in this repo or web app); testnet needs no Zama relayer API key (mainnet does). Output adds <span class="mono">zama_amount</span> (raw base units, unscaled), <span class="mono">zama_delegator</span> and <span class="mono">zama_error</span>. <b>No pipeline is deployed and no delegate key exists</b> — VeilPay only ships a secret-free example config (<span class="mono">docs/goldsky-pipeline.example.yaml</span>). The in-app auditor path stays the ACL aggregate total above; indexing is an opt-in compliance extra, and delegating is each holder's choice.</p></article>
+      </div>
+    </section>
+
+    <footer class="fine">VeilPay by alifuru · Zama Season 6 (BNB Chain) · Amounts encrypted with FHE; addresses and timing stay public. Use at your own risk.</footer>
+  </main>
+</div>
+
+<!-- Bottom nav (mobile) -->
+<nav class="bottom-nav" aria-label="Mobile">
+  <button data-view="home" class="active"><span>⌂</span>Home</button>
+  <button data-view="transfer"><span>⇄</span>Send</button>
+  <button data-view="payroll"><span>▦</span>Payroll</button>
+  <button data-view="employees"><span>👥</span>Team</button>
+  <button data-view="history"><span>↺</span>History</button>
+</nav>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<!-- Live mode: app.js loads live.js (esbuild bundle of src/live.js:
+     @zama-fhe/sdk + viem) only when VEILPAY_ADDRESS in config.js is
+     non-zero. While it is zero the app is demo-only and never downloads
+     the ~6 MB live bundle. -->
+</body>
+</html>

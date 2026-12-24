@@ -1,0 +1,55 @@
+# VeilPay — OPTIONAL auditor indexing example (Goldsky Turbo).
+#
+# STATUS: example only. No pipeline is deployed, no delegate wallet/key
+# exists, and nothing here is active. Do not deploy without Crisye's
+# explicit approval (Turbo is a paid/hosted service decision).
+#
+# How it would work (Goldsky docs: turbo-pipelines/sources/
+# zama-decrypted-transfers):
+#   1. Create a DEDICATED, UNFUNDED delegate wallet used only for this.
+#      It only signs EIP-712 decryption permits; it never sends txs.
+#   2. Each holder who opts in grants that delegate decryption rights
+#      on-chain, PER TOKEN (here: cUSDCMock), via Zama ACL delegation.
+#      No delegation = no decryption; there is no master key.
+#   3. Store the delegate key as a Goldsky Turbo secret (type `turbo`)
+#      and reference it by NAME below. Goldsky can read Turbo secrets,
+#      which is exactly why the delegate must be dedicated + unfunded.
+#      NEVER put a private key in this YAML (deploy fails, by design).
+#   4. BSC testnet (chain_id 97) needs NO Zama relayer API key.
+#      Mainnet chains do (relayer_api_key secret, billed by Zama).
+#
+# Output columns added to each ERC-7984 transfer row:
+#   zama_amount    cleartext amount, RAW base units as decimal string
+#                  (cUSDC decimals 6: divide by 10^6 for human amount)
+#   zama_delegator wallet whose delegation was used (nullable)
+#   zama_error     why zama_amount is null, e.g.
+#                  "no active delegation from either party" (nullable)
+# Plus decoded token_address / from_address / to_address / amount_handle
+# and block/tx context. Balances are not provided: sum a holder's
+# decrypted transfers from the token's first block if needed.
+#
+# Test first as a bounded job over a block range with known delegated
+# transfers and check zama_amount / zama_error before any long-running
+# pipeline (per Goldsky docs).
+
+name: veilpay-auditor-decrypted-transfers
+resource_size: s
+sources:
+  transfers:
+    type: dataset
+    dataset_name: zama.decrypted_transfers
+    version: 1.0.0
+    chain_id: 97 # BSC testnet; testnet = no relayer API key
+    start_at: latest # or a block number to backfill
+    # Limit decryption lookups to cUSDCMock; other tokens pass through
+    # with null zama_* columns.
+    tokens: "0xbD875FBC6048461f703691793049Da082CeF9e78"
+    secrets:
+      # NAME of a Turbo secret holding the dedicated delegate key.
+      # Placeholder only — no such secret exists yet.
+      delegate_private_key: VEILPAY_DELEGATE_SECRET_NAME
+      # relayer_api_key: ONLY on mainnet; omit on BSC testnet.
+output:
+  type: print # example sink; a real auditor setup would use their own
+              # Postgres/ClickHouse/Kafka/S3 destination + secret_name
+  from: transfers
