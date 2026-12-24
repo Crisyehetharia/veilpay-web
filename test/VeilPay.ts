@@ -128,6 +128,31 @@ describe("VeilPay", function () {
     await expect(decrypt(vaultAfterPay, tokenAddress, outsider)).to.be.rejected;
   });
 
+  it("re-registered employee is paid only once per payroll run (no double pay)", async function () {
+    // Alice was registered in beforeEach. Remove her, then register her
+    // again with the same salary — repeatedly, to prove the employee list
+    // never gains duplicate entries.
+    for (let i = 0; i < 3; i++) {
+      await (await veilPay.removeEmployee(alice.address)).wait();
+      const e = await enc(veilPayAddress, employer, 3_000n);
+      await (await veilPay.setSalary(alice.address, e.handles[0], e.inputProof)).wait();
+    }
+    expect(await veilPay.everRegistered(alice.address)).to.eq(true);
+    expect(await veilPay.isEmployee(alice.address)).to.eq(true);
+    // Still exactly Alice + Bob, no duplicates.
+    expect(await veilPay.employeeCount()).to.eq(2n);
+    const list: string[] = await veilPay.employees();
+    expect(list.filter((a) => a.toLowerCase() === alice.address.toLowerCase())).to.have.length(1);
+
+    await (await veilPay.runPayroll()).wait();
+    // Alice receives exactly one salary payment, not one per re-registration.
+    expect(await veilPay.paymentsOf(alice.address)).to.eq(1n);
+    expect(await decrypt(await token.confidentialBalanceOf(alice.address), tokenAddress, alice)).to.eq(3_000n);
+    expect(await veilPay.paymentsOf(bob.address)).to.eq(1n);
+    const total = await veilPay.totalPaid();
+    expect(await decrypt(total, veilPayAddress, auditor)).to.eq(7_500n);
+  });
+
   it("events carry no amounts", async function () {
     const tx = await veilPay.paySalary(alice.address);
     await expect(tx).to.emit(veilPay, "SalaryPaid").withArgs(alice.address, 1n);

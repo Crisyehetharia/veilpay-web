@@ -40,6 +40,12 @@ contract VeilPay is VeilPayConfig {
 
     mapping(address employee => euint64) private _salary;
     mapping(address employee => bool) public isEmployee;
+    /// @notice True once an address has ever been pushed to `_employees`.
+    /// @dev Guards against double payment: `removeEmployee` only flips
+    ///      `isEmployee` to false and never removes the entry from
+    ///      `_employees`, so re-registering must not push a second entry,
+    ///      otherwise `runPayroll` would pay that employee once per entry.
+    mapping(address employee => bool) public everRegistered;
     mapping(address employee => uint256) public paymentsOf;
     address[] private _employees;
 
@@ -105,8 +111,9 @@ contract VeilPay is VeilPayConfig {
         FHE.allowThis(salary);
         FHE.allow(salary, employer);
         FHE.allow(salary, employee);
-        if (!isEmployee[employee]) {
-            isEmployee[employee] = true;
+        isEmployee[employee] = true;
+        if (!everRegistered[employee]) {
+            everRegistered[employee] = true;
             _employees.push(employee);
         }
         emit SalarySet(employee);
